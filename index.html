@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Forecast</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Courier New', Consolas, monospace;
+    }
+    .weather-container {
+      background-color: #2b2b2b;
+      border-radius: 16px;
+      padding: 16px;
+      color: #ffffff;
+    }
+    .header {
+      text-align: center;
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      opacity: 0.9;
+    }
+    .forecast {
+      display: flex;
+      gap: 8px;
+    }
+    .day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.05);
+      min-width: 56px;
+    }
+    .day-date {
+      font-size: 11px;
+      font-weight: bold;
+      opacity: 0.85;
+    }
+    .day-name {
+      font-size: 10px;
+      opacity: 0.6;
+      margin-bottom: 6px;
+    }
+    .weather-icon {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .temp {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .temp-high {
+      font-size: 13px;
+      font-weight: bold;
+      color: #ff8a80;
+    }
+    .temp-low {
+      font-size: 11px;
+      color: #80d4ff;
+      opacity: 0.9;
+    }
+    .loading {
+      text-align: center;
+      padding: 40px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-container">
+    <div class="header">KOBE KITA-KU</div>
+    <div class="forecast" id="forecast">
+      <div class="loading">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    const weatherIcons = {
+      0: '☀️',
+      1: '🌤️',
+      2: '⛅',
+      3: '☁️',
+      45: '🌫️',
+      48: '🌫️',
+      51: '🌧️',
+      53: '🌧️',
+      55: '🌧️',
+      61: '🌧️',
+      63: '🌧️',
+      65: '🌧️',
+      71: '🌨️',
+      73: '🌨️',
+      75: '❄️',
+      77: '🌨️',
+      80: '🌧️',
+      81: '🌧️',
+      82: '⛈️',
+      85: '🌨️',
+      86: '🌨️',
+      95: '⛈️',
+      96: '⛈️',
+      99: '⛈️'
+    };
+
+    async function fetchWeather() {
+      const lat = 34.75;
+      const lon = 135.15;
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo';
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+        displayWeather(data);
+      } catch (error) {
+        document.getElementById('forecast').innerHTML = '<div class="loading">Error loading data</div>';
+      }
+    }
+
+    function displayWeather(data) {
+      const forecastDiv = document.getElementById('forecast');
+      forecastDiv.innerHTML = '';
+
+      for (let i = 0; i < 7; i++) {
+        const date = new Date(data.daily.time[i]);
+        const dayName = weekdays[date.getDay()];
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const dateStr = month + '/' + day;
+        const weatherCode = data.daily.weather_code[i];
+        const tempMax = Math.round(data.daily.temperature_2m_max[i]);
+        const tempMin = Math.round(data.daily.temperature_2m_min[i]);
+        const icon = weatherIcons[weatherCode] || '🌡️';
+
+        const dayDiv = document.createElement('div');
+        dayDiv.className = 'day';
+        dayDiv.innerHTML = '<div class="day-date">' + dateStr + '</div>' +
+          '<div class="day-name">' + dayName + '</div>' +
+          '<div class="weather-icon">' + icon + '</div>' +
+          '<div class="temp">' +
+            '<span class="temp-high">' + tempMax + '°</span>' +
+            '<span class="temp-low">' + tempMin + '°</span>' +
+          '</div>';
+        forecastDiv.appendChild(dayDiv);
+      }
+    }
+
+    fetchWeather();
+  </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
